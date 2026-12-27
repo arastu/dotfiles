@@ -32,8 +32,8 @@ symlinks it, and everything draws from one palette, Catppuccin Macchiato.
 Requirements: macOS on Apple silicon or Intel, and an admin account. Everything
 else (Xcode Command Line Tools, Homebrew, Stow) is installed for you.
 
-One line, on a fresh Mac. It clones the repo to `~/Workspace/dotfiles` and runs
-the installer from there:
+One line, on a fresh Mac. It clones the repo to `~/.dotfiles` and runs the
+installer from there:
 
 ```sh
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/arastu/dotfiles/main/install.sh)"
@@ -42,18 +42,20 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/arastu/dotfiles/main/ins
 Or clone it yourself, which lets you read the script and preview it first:
 
 ```sh
-git clone https://github.com/arastu/dotfiles.git ~/Workspace/dotfiles
-cd ~/Workspace/dotfiles
+git clone https://github.com/arastu/dotfiles.git ~/.dotfiles
+cd ~/.dotfiles
 ./install.sh --dry-run   # see what would happen
 ./install.sh
 ```
 
 To pass options to the one-liner, add them after a name for the script, for
 example `bash -c "$(curl -fsSL …/install.sh)" install.sh --no-brew`. Set
-`DOTFILES_DIR` to clone somewhere else.
+`DOTFILES_DIR` to clone somewhere other than `~/.dotfiles`.
 
-The repo can live anywhere, but `~/Workspace/dotfiles` is what the Rex
-`dotfiles` action and the `dotlink` alias expect.
+The checkout can live anywhere: clone it wherever you like, or set
+`DOTFILES_DIR` for the one-liner. Nothing hard-codes the path. The shell
+exports it as `$DOTFILES`, and the `dotlink` alias and the Rex `dotfiles`
+action find the repo by resolving their own symlinks.
 
 | Option | Does |
 | --- | --- |
@@ -257,14 +259,14 @@ Caps Lock held is Hyper (ctrl+alt+cmd+shift), tapped switches language; Space he
 | Docked or undocked and windows keep the old screen's size | Quit and reopen AeroSpace (0.22 keeps stale monitor info when the only display is swapped) |
 | Bar shows stale data | `hyper-r` |
 | Slow shell start | `zflash bench 10`, `zflash list` |
-| Snapshot before an experiment | `tar -czf ~/Backups/dotfiles-$(date +%F).tar.gz -C ~/Workspace dotfiles && brew bundle dump --force --file ~/Backups/Brewfile-$(date +%F)` |
+| Snapshot before an experiment | `tar -czf ~/Backups/dotfiles-$(date +%F).tar.gz -C ${DOTFILES:h} ${DOTFILES:t} && brew bundle dump --force --file ~/Backups/Brewfile-$(date +%F)` |
 
 The screenshots in `docs/screenshots` are captures of the Rex window, taken with `screencapture -l <window id>` in a tab opened on this repo.
 
 ## Uninstall
 
 ```sh
-cd ~/Workspace/dotfiles && ./install.sh --unlink
+"$DOTFILES/install.sh" --unlink
 ```
 
 This removes the symlinks only. Homebrew packages stay installed, and whatever

@@ -1,5 +1,9 @@
 # Environment variables — loaded before the first prompt (see ~/.zsh/zflash.zsh)
 
+# Where this repo is checked out, wherever that is: this file is a symlink
+# into it (repo/home/.zsh/exports), so resolve it and go up three levels.
+export DOTFILES="${${(%):-%x}:A:h:h:h}"
+
 # Editor
 export EDITOR="nvim"
 export SUDO_EDITOR="$EDITOR"

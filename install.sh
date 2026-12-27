@@ -9,7 +9,8 @@
 #   5. zflash, the zsh plugin manager the shell config is written for
 #
 # Run it from a checkout, or straight from GitHub, in which case it first
-# clones the repo to ~/Workspace/dotfiles (override with DOTFILES_DIR):
+# clones the repo to ~/.dotfiles (override with DOTFILES_DIR). The checkout
+# can live anywhere; nothing depends on its location:
 #
 #   bash -c "$(curl -fsSL https://raw.githubusercontent.com/arastu/dotfiles/main/install.sh)"
 #
@@ -81,7 +82,7 @@ Options:
 Environment:
   NO_COLOR=1        Plain output
   DOTFILES_DIR      Where to clone the repo when run without a checkout
-                    (default: ~/Workspace/dotfiles)
+                    (default: ~/.dotfiles)
 EOF
 }
 
@@ -109,18 +110,18 @@ preflight() {
 # Not running from a checkout (the curl one-liner): get one, then hand over to
 # the install.sh inside it with the same arguments.
 bootstrap() {
-  local dest="${DOTFILES_DIR:-$HOME/Workspace/dotfiles}"
+  local dest="${DOTFILES_DIR:-$HOME/.dotfiles}"
   step "Fetching dotfiles into $dest"
   if ! xcode-select -p >/dev/null 2>&1; then
     # git comes with the Command Line Tools.
     install_xcode_clt
     (( DRY_RUN )) || exit 1
   fi
-  if [[ -d "$dest/.git" ]]; then
+  if [[ -d "$dest/.git" && -x "$dest/install.sh" ]]; then
     ok "already cloned"
     run git -C "$dest" pull --ff-only --quiet || warn "could not update $dest; using it as it is"
   elif [[ -e "$dest" ]]; then
-    die "$dest exists and is not a git checkout; move it or set DOTFILES_DIR"
+    die "$dest exists and is not a checkout of these dotfiles; move it or set DOTFILES_DIR"
   else
     run mkdir -p "$(dirname "$dest")"
     run git clone --quiet "$REPO_URL" "$dest"

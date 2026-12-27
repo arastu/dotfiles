@@ -216,6 +216,13 @@ function M.run(command, opts)
   return r.stdout
 end
 
+-- Where the dotfiles repo is checked out, wherever that is: init.lua is a
+-- symlink into it (repo/home/.config/rex/init.lua), so resolve it and go up.
+function M.dotfiles()
+  local zsh = "print -rn -- ${${:-$HOME/.config/rex/init.lua}:A:h:h:h:h}"
+  return (M.run({ "/bin/zsh", "-fc", zsh }):gsub("%s+$", ""))
+end
+
 -- The rows a script in bin/ prints: a list of rows, each a list of its
 -- tab-separated fields. args go to the script, which runs in cwd.
 function M.rows(script, args, cwd)

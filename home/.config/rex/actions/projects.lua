@@ -70,11 +70,12 @@ rex.action{
   title = "Open Dotfiles Session",
   category = "Projects",
   run = function(ctx, args)
-    return rex.invoke("project", { dir = util.workspace .. "/dotfiles", label = "dotfiles" })
+    return rex.invoke("project", { dir = util.dotfiles(), label = "dotfiles" })
   end,
 }
 
--- Asks for a project under ~/Workspace in the palette and
+-- Asks for a project under ~/Workspace (or the dotfiles checkout, when it
+-- lives somewhere else) in the palette and
 -- opens its session.
 rex.action{
   name = "open_project",
@@ -88,6 +89,8 @@ rex.action{
       "-type", "d", "-not", "-name", ".*",
     })
     local items = {}
+    local dotfiles = util.dotfiles()
+    if dotfiles:sub(1, #util.workspace + 1) ~= util.workspace .. "/" then dirs = dirs .. dotfiles .. "\n" end
     for dir in dirs:gmatch("[^\n]+") do
       items[#items + 1] = {
         id = dir,
