@@ -8,6 +8,11 @@
 #   4. Symlink home/ into $HOME with GNU Stow, backing up what is in the way
 #   5. zflash, the zsh plugin manager the shell config is written for
 #
+# Run it from a checkout, or straight from GitHub, in which case it first
+# clones the repo to ~/Workspace/dotfiles (override with DOTFILES_DIR):
+#
+#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/arastu/dotfiles/main/install.sh)"
+#
 # Safe to run again: every step checks before it acts. Nothing is deleted;
 # files that would be replaced are moved to ~/.dotfiles-backup/<timestamp>/.
 #
@@ -15,7 +20,14 @@
 
 set -euo pipefail
 
-DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+REPO_URL="https://github.com/arastu/dotfiles.git"
+# Empty when the script is piped or passed to `bash -c`, as the curl one-liner does.
+SELF="${BASH_SOURCE[0]:-}"
+if [[ -n "$SELF" && -f "$SELF" ]]; then
+  DOTFILES="$(cd "$(dirname "$SELF")" && pwd -P)"
+else
+  DOTFILES=""
+fi
 PACKAGE="home"
 SOURCE="$DOTFILES/$PACKAGE"
 BREWFILE="$SOURCE/.Brewfile"
@@ -57,7 +69,7 @@ usage() {
   cat <<EOF
 Usage: ./install.sh [options]
 
-Sets up this Mac from the dotfiles in $DOTFILES.
+Sets up this Mac from the dotfiles in ${DOTFILES:-a fresh clone of $REPO_URL}.
 
 Options:
   -n, --dry-run     Show what would be done, change nothing
@@ -68,8 +80,12 @@ Options:
 
 Environment:
   NO_COLOR=1        Plain output
+  DOTFILES_DIR      Where to clone the repo when run without a checkout
+                    (default: ~/Workspace/dotfiles)
 EOF
 }
+
+ORIGINAL_ARGS=("$@")
 
 while (( $# )); do
   case "$1" in
@@ -88,7 +104,37 @@ done
 preflight() {
   [[ "$(uname -s)" == "Darwin" ]] || die "this script is for macOS only"
   [[ "$(id -u)" -ne 0 ]] || die "do not run as root; sudo is asked for when needed"
-  [[ -d "$SOURCE" ]] || die "missing $SOURCE (run from a full checkout)"
+}
+
+# Not running from a checkout (the curl one-liner): get one, then hand over to
+# the install.sh inside it with the same arguments.
+bootstrap() {
+  local dest="${DOTFILES_DIR:-$HOME/Workspace/dotfiles}"
+  step "Fetching dotfiles into $dest"
+  if ! xcode-select -p >/dev/null 2>&1; then
+    # git comes with the Command Line Tools.
+    install_xcode_clt
+    (( DRY_RUN )) || exit 1
+  fi
+  if [[ -d "$dest/.git" ]]; then
+    ok "already cloned"
+    run git -C "$dest" pull --ff-only --quiet || warn "could not update $dest; using it as it is"
+  elif [[ -e "$dest" ]]; then
+    die "$dest exists and is not a git checkout; move it or set DOTFILES_DIR"
+  else
+    run mkdir -p "$(dirname "$dest")"
+    run git clone --quiet "$REPO_URL" "$dest"
+  fi
+  if (( DRY_RUN )) && [[ ! -x "$dest/install.sh" ]]; then
+    info "[dry-run] would continue with $dest/install.sh"
+    exit 0
+  fi
+  # Piped from curl, stdin is the script itself; give the prompts a terminal.
+  # (Opening /dev/tty fails when there is no terminal at all, as in CI.)
+  if [[ ! -t 0 ]] && (exec </dev/tty) 2>/dev/null; then
+    exec "$dest/install.sh" ${ORIGINAL_ARGS[@]+"${ORIGINAL_ARGS[@]}"} </dev/tty
+  fi
+  exec "$dest/install.sh" ${ORIGINAL_ARGS[@]+"${ORIGINAL_ARGS[@]}"}
 }
 
 install_xcode_clt() {
@@ -318,6 +364,7 @@ EOF
 # ── main ─────────────────────────────────────────────────────────────────
 
 preflight
+[[ -n "$DOTFILES" && -d "$SOURCE" ]] || bootstrap
 
 if (( UNLINK )); then
   unlink_dotfiles

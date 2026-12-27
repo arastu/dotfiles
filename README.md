@@ -32,12 +32,25 @@ symlinks it, and everything draws from one palette, Catppuccin Macchiato.
 Requirements: macOS on Apple silicon or Intel, and an admin account. Everything
 else (Xcode Command Line Tools, Homebrew, Stow) is installed for you.
 
+One line, on a fresh Mac. It clones the repo to `~/Workspace/dotfiles` and runs
+the installer from there:
+
+```sh
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/arastu/dotfiles/main/install.sh)"
+```
+
+Or clone it yourself, which lets you read the script and preview it first:
+
 ```sh
 git clone https://github.com/arastu/dotfiles.git ~/Workspace/dotfiles
 cd ~/Workspace/dotfiles
 ./install.sh --dry-run   # see what would happen
 ./install.sh
 ```
+
+To pass options to the one-liner, add them after a name for the script, for
+example `bash -c "$(curl -fsSL …/install.sh)" install.sh --no-brew`. Set
+`DOTFILES_DIR` to clone somewhere else.
 
 The repo can live anywhere, but `~/Workspace/dotfiles` is what the Rex
 `dotfiles` action and the `dotlink` alias expect.
@@ -66,7 +79,9 @@ After the first run:
 
 ## What the installer does
 
-`install.sh` is safe to run again; each step checks before it acts.
+`install.sh` is safe to run again; each step checks before it acts. Started
+from the one-liner, it first clones this repo (or updates an existing clone)
+and continues from the copy on disk.
 
 1. Installs the Xcode Command Line Tools if they are missing.
 2. Installs Homebrew if it is missing, then runs `brew bundle` on `home/.Brewfile`. A failing package is reported and does not stop the run.
