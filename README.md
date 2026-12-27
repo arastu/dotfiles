@@ -32,14 +32,14 @@ Requirements: macOS on Apple silicon or Intel, and an admin account. Everything
 else (Xcode Command Line Tools, Homebrew, Stow) is installed for you.
 
 ```sh
-git clone https://github.com/arastu/dotfiles.git ~/.dotfiles
-cd ~/.dotfiles
+git clone https://github.com/arastu/dotfiles.git ~/Workspace/dotfiles
+cd ~/Workspace/dotfiles
 ./install.sh --dry-run   # see what would happen
 ./install.sh
 ```
 
-The repo can live anywhere, but `~/.dotfiles` is what the Rex project picker
-and the `tv dotfiles` channel expect.
+The repo can live anywhere, but `~/Workspace/dotfiles` is what the Rex
+`dotfiles` action, the `tv dotfiles` channel and the `dotlink` alias expect.
 
 | Option | Does |
 | --- | --- |
@@ -217,14 +217,14 @@ Caps Lock held is Hyper (ctrl+alt+cmd+shift), tapped switches language; Space he
 | Docked or undocked and windows keep the old screen's size | Quit and reopen AeroSpace (0.22 keeps stale monitor info when the only display is swapped) |
 | Bar shows stale data | `hyper-r` |
 | Slow shell start | `zflash bench 10`, `zflash list` |
-| Snapshot before an experiment | `tar -czf ~/Backups/dotfiles-$(date +%F).tar.gz -C ~ .dotfiles && brew bundle dump --force --file ~/Backups/Brewfile-$(date +%F)` |
+| Snapshot before an experiment | `tar -czf ~/Backups/dotfiles-$(date +%F).tar.gz -C ~/Workspace dotfiles && brew bundle dump --force --file ~/Backups/Brewfile-$(date +%F)` |
 
 The screenshots in `docs/screenshots` are real Ghostty captures taken with `screencapture`, cropped 14 px per side to drop the JankyBorders frame.
 
 ## Uninstall
 
 ```sh
-cd ~/.dotfiles && ./install.sh --unlink
+cd ~/Workspace/dotfiles && ./install.sh --unlink
 ```
 
 This removes the symlinks only. Homebrew packages stay installed, and whatever

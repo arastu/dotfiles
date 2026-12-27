@@ -81,7 +81,7 @@ Project sessions are labelled after the directory. A layout in `<repo>/.rex.json
 
 | Key | Action | Notes |
 | --- | --- | --- |
-| Shift+Alt+O | Open project | Pick from `~/Workspace/*` and `~/.dotfiles`; switches to the session, creating it with its layout if needed. |
+| Shift+Alt+O | Open project | Pick from `~/Workspace/*`; switches to the session, creating it with its layout if needed. |
 | Shift+Alt+L | Open project layout | Opens the focused repository's layout windows in the current session, or a file browser, Neovim and a shell side by side when it has no layout file. |
 
 Palette only: Open Workspace Project (`rex do workspace name=NAME`), Open Dotfiles Session,

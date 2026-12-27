@@ -62,7 +62,7 @@ alias yayf="yay -Slq | fzf --multi --preview 'yay -Sii {1}' --preview-window=dow
 # System
 alias reload="exec ${SHELL} -l"
 alias upgrade='brew upgrade --yes && zflash update && brew cleanup --prune=all && reload'
-alias dotlink='~/.dotfiles/install.sh --link-only'
+alias dotlink='~/Workspace/dotfiles/install.sh --link-only'
 alias fff="fastfetch"
 alias tt="bartib"
 

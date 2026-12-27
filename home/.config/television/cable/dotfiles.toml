@@ -1,11 +1,11 @@
 [metadata]
 name = "dotfiles"
-description = "Every file in ~/.dotfiles, opened in nvim"
+description = "Every file in ~/Workspace/dotfiles, opened in nvim"
 requirements = ["fd", "bat"]
 
 [source]
-command = "fd -t f -H -E .git -E plugins -E icons -E docs -E '*.zwc' . $HOME/.dotfiles"
-display = "{strip_prefix:$HOME/.dotfiles/}"
+command = "fd -t f -H -E .git -E plugins -E icons -E docs -E '*.zwc' . $HOME/Workspace/dotfiles"
+display = "{strip_prefix:$HOME/Workspace/dotfiles/}"
 
 [preview]
 command = "bat -n --color=always '{}'"
