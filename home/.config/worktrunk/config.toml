@@ -1,0 +1,17 @@
+# Worktrunk user config — https://worktrunk.dev/config/
+# Used by the Rex "New/Open/Remove Worktree" actions in ~/.config/rex.
+
+# Keep worktrees out of ~/Workspace so they don't show up in the Rex project picker.
+worktree-path = "~/.worktrees/{{ repo }}/{{ branch | sanitize }}"
+
+# Copy gitignored files (node_modules, .env, build caches) from the main checkout
+# before anything starts, so a new worktree is ready to run.
+pre-start = "wt step copy-ignored"
+
+# Close the Rex session the "New Worktree" action opened for this branch.
+# rex kill takes ids, not labels, so look the id up first.
+post-remove = """
+id=$(rex ls --json | jq -r --arg l '{{ repo }}/{{ branch }}' '.sessions[] | select(.label == $l) | .session_id')
+[ -n "$id" ] && rex kill "$id" >/dev/null 2>&1
+true
+"""

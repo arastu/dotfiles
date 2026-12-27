@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# JankyBorders — ring on the focused window in the bar's accent (Barrly: mauve),
+# resolved per appearance exactly like the bar: Catppuccin Latte in light,
+# Macchiato in dark. Re-invoking `borders` updates the running instance, so a
+# small watcher re-applies the colour when the system appearance changes.
+
+apply() {
+  if [ "$(defaults read -g AppleInterfaceStyle 2>/dev/null)" = "Dark" ]; then
+    active=0xffc6a0f6                 # Macchiato mauve
+  else
+    active=0xff8839ef                 # Latte mauve
+  fi
+  borders style=round width=6.0 hidpi=off \
+    active_color="$active" \
+    inactive_color=0x00000000
+}
+
+apply
+
+# Follow light / dark switches (one watcher at a time).
+PIDFILE="${XDG_CACHE_HOME:-$HOME/.cache}/borders/appearance.pid"
+mkdir -p "$(dirname "$PIDFILE")"
+[ -f "$PIDFILE" ] && kill "$(cat "$PIDFILE")" 2>/dev/null
+(
+  last="$(defaults read -g AppleInterfaceStyle 2>/dev/null)"
+  while sleep 15; do
+    cur="$(defaults read -g AppleInterfaceStyle 2>/dev/null)"
+    if [ "$cur" != "$last" ]; then last="$cur"; apply; fi
+  done
+) >/dev/null 2>&1 &
+echo $! > "$PIDFILE"

@@ -1,0 +1,26 @@
+{
+  "$comment": "Project layout for the Rex 'project' and 'dev_layout' actions. Copy to <repo>/.rex.json or layouts/<session label>.json.",
+  "windows": [
+    {
+      "label": "code",
+      "layout": {
+        "split": "horizontal",
+        "ratio": 0.65,
+        "a": {
+          "split": "horizontal",
+          "ratio": 0.2,
+          "a": { "files": true },
+          "b": { "command": ["nvim", "."] }
+        },
+        "b": {
+          "split": "vertical",
+          "ratio": 0.5,
+          "a": { "input": "git status" },
+          "b": {}
+        }
+      }
+    },
+    { "label": "server", "layout": { "input": "npm run dev", "cwd": "." } },
+    { "label": "agent", "layout": { "command": ["claude"] } }
+  ]
+}

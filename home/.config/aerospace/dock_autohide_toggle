@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if defaults read com.apple.dock autohide-delay >/dev/null 2>&1; then
+  defaults delete com.apple.dock autohide-delay
+else
+  defaults write com.apple.dock autohide-delay -float 1000
+fi
+
+killall Dock

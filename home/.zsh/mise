@@ -1,0 +1,4 @@
+# mise — dev tools, runtimes and per-project env vars (mise.toml / .mise.toml).
+# Replaces the direnv hook. Evaluated at run time, not inlined by zflash,
+# because `mise activate` bakes the current PATH into its output.
+eval "$(mise activate zsh)"

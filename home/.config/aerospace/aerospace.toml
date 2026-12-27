@@ -1,0 +1,171 @@
+# See: https://nikitabobko.github.io/AeroSpace/guide#config-version
+config-version = 2
+
+# Start AeroSpace at login
+start-at-login = true
+
+# Reload this file automatically when it is saved.
+auto-reload-config = true
+
+# Experimental (0.22+): treat macOS native tabs as one window. Needs an AeroSpace restart.
+# See: https://github.com/nikitabobko/AeroSpace/issues/68
+experimental-native-tabs = true
+
+# Workspaces that stay alive (and visible to Barrly) even when empty.
+# In config-version 1 this list was inferred from key bindings; bindings now
+# live in skhd, so it must be explicit. Only the workspaces with a job are
+# listed; 7-10 still work on demand and disappear again once they are empty.
+persistent-workspaces = ['1', '2', '3', '4', '5', '6']
+
+# Available commands : https://nikitabobko.github.io/AeroSpace/commands
+# Barrly (the bar) and JankyBorders are started here, not as brew services, so they
+# come up after AeroSpace (the bar reads its workspaces over the AeroSpace socket).
+# borders is only started when it isn't already running, so restarting AeroSpace
+# doesn't leave a second copy behind.
+# Previous bar: 'exec-and-forget /opt/homebrew/bin/sketchybar' (config kept in ~/.config/sketchybar).
+after-startup-command = [
+  'exec-and-forget /opt/homebrew/bin/barrly start',
+  'exec-and-forget pgrep -x borders >/dev/null || borders',
+]
+
+# Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
+enable-normalization-flatten-containers = true
+enable-normalization-opposite-orientation-for-nested-containers = true
+
+# See: https://nikitabobko.github.io/AeroSpace/guide#layouts
+accordion-padding = 30
+
+# Possible values: tiles|accordion
+default-root-container-layout = 'tiles'
+
+default-root-container-orientation = 'auto'
+
+# See https://nikitabobko.github.io/AeroSpace/guide#on-focus-changed-callbacks
+# See https://nikitabobko.github.io/AeroSpace/commands#move-mouse
+on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+# Barrly subscribes to focus / workspace events over the AeroSpace socket, so no
+# callbacks are needed here (sketchybar used: on-focus-changed = ['exec-and-forget sketchybar --trigger …']).
+
+# see: https://nikitabobko.github.io/AeroSpace/goodies#disable-hide-app
+automatically-unhide-macos-hidden-apps = false
+
+# (sketchybar needed exec-on-workspace-change here; Barrly gets the same events over the socket.)
+
+# Key bindings live in ~/.config/skhd/skhdrc (skhd calls the `aerospace` CLI).
+# Nothing is bound here on purpose; an empty main mode keeps AeroSpace from
+# grabbing any keys, so skhd is the single owner of every shortcut.
+# (Inline form: AeroSpace 0.22 no longer allows empty tables for nested options.)
+mode.main.binding = {}
+
+# See https://nikitabobko.github.io/AeroSpace/guide#key-mapping
+[key-mapping]
+preset = 'qwerty'
+
+# See: https://nikitabobko.github.io/AeroSpace/guide#assign-workspaces-to-monitors
+[gaps]
+inner.horizontal = 6
+inner.vertical = 6
+outer.bottom = 6
+outer.right = 6
+outer.left = 6
+# Barrly floats 6 px below the top edge and is 38 px tall, so windows
+# should start at 50 (bar bottom + the 6 px used between windows). On the
+# notched built-in display macOS keeps reserving the 38 px menu-bar strip even
+# with the menu bar auto-hidden, so only 12 more are needed there.
+outer.top = [{ monitor.'Built-in' = 12 }, 50]
+
+# Pin workspaces to monitors when the external BenQ is connected.
+# When it's NOT connected (laptop-only), AeroSpace falls back to the
+# built-in display automatically — so this works for both setups.
+# External (BenQ): 1 browser, 2 terminal, 3 IDE/editors, 4 ChatGPT
+# Laptop (Built-in): 5 comms, 6 WinBox
+# (Claude desktop lives with the editors on 3.)
+[workspace-to-monitor-force-assignment]
+1 = 'BenQ PD2725U'
+2 = 'BenQ PD2725U'
+3 = 'BenQ PD2725U'
+4 = 'BenQ PD2725U'
+5 = 'Built-in Retina Display'
+6 = 'Built-in Retina Display'
+# 7-10 are deliberately not listed: a workspace named here is kept alive even
+# when empty. They open on whichever monitor is focused.
+
+# App-to-workspace assignments: 1 browsers, 2 terminal, 3 editors + Claude,
+# 4 ChatGPT, 5 comms, 6 WinBox. Floating apps are at the end.
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.apple.Safari'
+run = 'move-node-to-workspace 1'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.superlogical.rex'
+run = 'move-node-to-workspace 2'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.openai.chatgpt'
+run = 'move-node-to-workspace 4'
+
+# ChatGPT.app now ships with this bundle ID; the old one is kept for older builds.
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.openai.codex'
+run = 'move-node-to-workspace 4'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.microsoft.teams2'
+run = 'move-node-to-workspace 5'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = Mattermost.Desktop'
+run = 'move-node-to-workspace 5'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.mikrotik.winbox'
+run = 'move-node-to-workspace 6'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.anthropic.claudefordesktop'
+run = 'move-node-to-workspace 3'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.microsoft.VSCode'
+run = 'move-node-to-workspace 3'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = dev.zed.Zed'
+run = 'move-node-to-workspace 3'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.jetbrains.PhpStorm'
+run = ['layout tiling', 'move-node-to-workspace 3']
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.google.Chrome'
+run = 'move-node-to-workspace 1'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.apple.FaceTime'
+run = 'layout floating'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.liguangming.Shadowrocket'
+run = 'layout floating'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.colliderli.iina'
+run = 'layout floating'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.apple.Music'
+run = 'layout floating'
+
+# Small utility windows: float them so they don't reshuffle a workspace.
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.apple.Passwords'
+run = 'layout floating'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.objective-see.lulu.app'
+run = 'layout floating'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.apple.systempreferences'
+run = 'layout floating'

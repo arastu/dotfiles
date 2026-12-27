@@ -1,0 +1,13 @@
+# Zsh shell options — loaded before the first prompt (see ~/.zsh/zflash.zsh)
+
+# /etc/zshrc is skipped (~/.zshenv sets NO_GLOBAL_RCS); its two useful lines:
+setopt COMBINING_CHARS        # Display combining UTF-8 characters correctly
+bindkey -e                    # Emacs keymap (EDITOR=nvim would select vi mode)
+
+setopt AUTO_CD                # Type a directory name to cd into it
+
+# Completion
+setopt COMPLETE_IN_WORD       # Allow completion from anywhere in a word/string
+setopt AUTO_LIST              # Show completion list on ambiguous completion
+setopt AUTO_PARAM_SLASH       # Append a trailing slash to directories
+setopt LIST_TYPES             # Show file-type indicators in completion lists (e.g., / for dir, @ for symlink)

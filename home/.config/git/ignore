@@ -1,0 +1,14 @@
+# Global gitignore (git reads ~/.config/git/ignore by default).
+
+# macOS
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# Editors and tools
+*.swp
+*~
+.idea/
+.vscode/
+**/.claude/settings.local.json

@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# SketchyBar — Liquid Glass, after Apple's guidance (HIG "Materials" and
+# "Adopting Liquid Glass"):
+#   • glass is the functional layer only; the bar itself is invisible and the
+#     wallpaper (content) shows through everything
+#   • the "regular" variant: blurred, luminosity-adjusted, with light and dark
+#     variants picked from the system appearance (colors.sh)
+#   • used sparingly: three shared surfaces — navigation (left), status (right),
+#     and one tinted capsule for the single prominent action (the meeting),
+#     plus a transient now-playing capsule. Related items share a background
+#     and are separated by fixed spacers, never stacked glass-on-glass; the
+#     only lozenge inside a surface is the selection / hover indicator, as in
+#     a system tab bar
+#   • concentric capsules (30 px / r15 outside, 22 px / r11 inside), a 1 px
+#     specular rim and a soft shadow
+#   • colour only for state; label / secondaryLabel / tertiaryLabel hierarchy
+#   • SF Pro for text, SF Symbols for icons, fluid colour animations
+#
+#   colors.sh   palette per appearance     icons.sh   SF Symbol code points
+#   items/      one file per cell          plugins/   scripts that update items
+#   helpers/    icon_map.sh (app → glyph), hover.sh (hover lozenge)
+#
+# Needs the macOS menu bar set to auto-hide (System Settings → Desktop & Dock).
+# AeroSpace reserves the room: gaps.outer.top in aerospace.toml.
+
+export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
+export CONFIG_DIR="$HOME/.config/sketchybar"
+export ITEM_DIR="$CONFIG_DIR/items"
+export PLUGIN_DIR="$CONFIG_DIR/plugins"
+
+source "$CONFIG_DIR/colors.sh"
+source "$CONFIG_DIR/icons.sh"
+
+export FONT="SF Pro Text"                      # labels
+export ICON_FONT="SF Pro"                      # SF Symbols
+export FA_FONT="Vazirmatn"                     # Persian labels
+export APP_FONT="sketchybar-app-font:Regular:16.0"
+
+export BAR_H=38
+export PILL_H=30; export PILL_R=15             # glass surface
+export CHIP_H=22; export CHIP_R=11             # selection / hover lozenge, concentric
+export GAP=8                                   # between surfaces
+export SPACER=10                               # fixed spacer inside a surface
+
+# ─── bar: invisible strip that carries the blur for the glass ───────────────
+# macOS only applies blur_radius when the bar colour has non-zero alpha, and
+# it then blurs the whole strip. BAR_COLOR is black at alpha 1/255: invisible
+# but enough to switch the blur on. The strip never overlaps windows
+# (AeroSpace gaps.outer.top), so between surfaces it only softens the wallpaper.
+sketchybar --bar \
+  position=top height=$BAR_H color="$BAR_COLOR" border_width=0 corner_radius=0 \
+  blur_radius=30 margin=6 y_offset=6 padding_left=4 padding_right=4 \
+  shadow=off sticky=on topmost=off
+
+# ─── defaults ───────────────────────────────────────────────────────────────
+sketchybar --default \
+  updates=when_shown \
+  icon.font="$ICON_FONT:Medium:14.0" \
+  icon.color="$TEXT" \
+  icon.padding_left=6 icon.padding_right=5 \
+  label.font="$FONT:Semibold:13.0" \
+  label.color="$TEXT" \
+  label.padding_left=2 label.padding_right=10 \
+  background.drawing=off \
+  background.color="$TRANSPARENT" \
+  background.border_color="$TRANSPARENT" \
+  background.height=$CHIP_H background.corner_radius=$CHIP_R background.border_width=1 \
+  padding_left=0 padding_right=0 \
+  popup.background.color="$POPUP_BG" \
+  popup.background.corner_radius=14 \
+  popup.background.border_width=1 \
+  popup.background.border_color="$GLASS_RIM" \
+  popup.background.shadow.drawing=on \
+  popup.background.shadow.color="$GLASS_SHADOW" \
+  popup.background.shadow.distance=6 \
+  popup.background.shadow.angle=270 \
+  popup.blur_radius=50 \
+  popup.y_offset=4
+
+# One glass surface around a group of items.   glass <name> <members…>
+glass() {
+  local name="$1"; shift
+  sketchybar --add bracket "$name" "$@" \
+    --set "$name" \
+      background.drawing=on \
+      background.color="$GLASS" \
+      background.height=$PILL_H \
+      background.corner_radius=$PILL_R \
+      background.border_width=1 \
+      background.border_color="$GLASS_RIM" \
+      background.shadow.drawing=on \
+      background.shadow.color="$GLASS_SHADOW" \
+      background.shadow.distance=3 \
+      background.shadow.angle=270
+}
+
+# Make an item hoverable: transparent lozenge that hover.sh fades in.
+hoverable() {
+  for i in "$@"; do
+    sketchybar --set "$i" background.drawing=on --subscribe "$i" mouse.entered mouse.exited
+  done
+}
+
+# ─── LEFT: navigation surface ───────────────────────────────────────────────
+source "$ITEM_DIR/apple.sh"
+source "$ITEM_DIR/spaces.sh"
+source "$ITEM_DIR/front_app.sh"
+source "$ITEM_DIR/media.sh"
+
+glass glass.nav   apple '/space\..*/' front_app
+glass glass.media media
+sketchybar --set front_app padding_left=$SPACER \
+           --set media     padding_left=$GAP
+
+# ─── RIGHT: status surface (first added sits rightmost) ─────────────────────
+source "$ITEM_DIR/keyboard.sh"
+source "$ITEM_DIR/clock.sh"
+source "$ITEM_DIR/pcal.sh"
+source "$ITEM_DIR/battery.sh"
+source "$ITEM_DIR/wifi.sh"
+source "$ITEM_DIR/ram.sh"
+source "$ITEM_DIR/cpu.sh"
+source "$ITEM_DIR/meeting.sh"
+source "$ITEM_DIR/appearance.sh"
+
+glass glass.status  cpu ram wifi battery pcal clock keyboard
+glass glass.meeting meeting
+sketchybar --set glass.meeting background.color="$GLASS_TINT" \
+           --set clock   padding_right=$SPACER \
+           --set battery padding_right=$SPACER \
+           --set meeting padding_right=$GAP
+
+hoverable apple clock pcal wifi cpu ram media meeting
+
+# ─── zen mode: restore the last state (plugins/zen.sh toggles it) ───────────
+[ -f "${XDG_CACHE_HOME:-$HOME/.cache}/sketchybar/zen" ] && "$PLUGIN_DIR/zen.sh" on
+
+sketchybar --update
+echo "sketchybar configuration loaded ($APPEARANCE)."

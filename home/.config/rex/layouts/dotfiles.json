@@ -1,0 +1,13 @@
+{
+  "windows": [
+    {
+      "label": "config",
+      "layout": {
+        "split": "horizontal",
+        "ratio": 0.6,
+        "a": { "command": ["nvim", "."] },
+        "b": { "input": "git status --short" }
+      }
+    }
+  ]
+}

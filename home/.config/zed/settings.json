@@ -1,0 +1,247 @@
+// Zed settings
+// Docs: https://zed.dev/docs/configuring-zed
+{
+  // --- Agent / AI ---
+  "markdown_preview": {
+    // "font_family": "",
+  },
+  "cli_default_open_behavior": "new_window",
+  "collaboration_panel": {
+    "dock": "left",
+  },
+  "git_panel": {
+    "dock": "left",
+  },
+  "agent_servers": {
+    "cursor": { "type": "registry" },
+    "codex-acp": { "type": "registry" },
+    "claude-acp": { "type": "registry" },
+  },
+  "agent": {
+    "dock": "right",
+    "favorite_models": [],
+    "model_parameters": [],
+  },
+
+  // --- Appearance ---
+  "icon_theme": "Catppuccin Latte",
+
+  "theme": "GitHub Light Vivid",
+  "ui_font_size": 16,
+  "buffer_font_size": 16,
+  "buffer_font_family": "CaskaydiaCove Nerd Font",
+  "buffer_font_features": {
+    "calt": true,
+    // @ $ &
+    // % ->
+    // f i l
+    // k x y
+    // I 1 l
+    // O 0 o
+  },
+  "buffer_font_weight": 200,
+  // --- Editor ---
+  "tab_size": 4,
+  "autosave": "on_focus_change",
+  "format_on_save": "on",
+  "remove_trailing_whitespace_on_save": true,
+  "ensure_final_newline_on_save": true,
+  "show_whitespaces": "selection",
+  "cursor_blink": true,
+  "scrollbar": {
+    "show": "system",
+  },
+  "gutter": {
+    "min_line_number_digits": 3,
+    "folds": false,
+  },
+  "show_wrap_guides": true,
+  "wrap_guides": [100, 120],
+  "soft_wrap": "none",
+  "inlay_hints": {
+    "enabled": true,
+    "show_type_hints": true,
+    "show_parameter_hints": true,
+    "show_other_hints": true,
+  },
+
+  // --- Git / UI panels ---
+  "git": {
+    "git_gutter": "tracked_files",
+    "inline_blame": { "enabled": false },
+  },
+  "tabs": {
+    "git_status": true,
+    "file_icons": true,
+    "close_position": "right",
+  },
+  "project_panel": {
+    "dock": "left",
+    "git_status": true,
+    "indent_size": 14,
+  },
+  "outline_panel": {
+    "dock": "right",
+  },
+
+  // --- Terminal ---
+  "terminal": {
+    "working_directory": "current_project_directory",
+    "copy_on_select": true,
+    "font_family": "CaskaydiaCove Nerd Font",
+    "font_size": 14,
+    "dock": "right",
+  },
+
+  // --- File search / watcher exclusions ---
+  "file_scan_exclusions": [
+    "**/.git",
+    "**/node_modules",
+    "**/vendor",
+    "**/__pycache__",
+    "**/.venv",
+    "**/venv",
+    "**/.next",
+    "**/dist",
+    "**/build",
+    "**/.turbo",
+    "**/.idea",
+    "**/.vscode",
+    "**/.DS_Store",
+  ],
+
+  // --- Per-language overrides ---
+  "languages": {
+    "Go": {
+      "tab_size": 4,
+      "hard_tabs": true,
+      "formatter": "language_server",
+      "code_actions_on_format": {
+        "source.organizeImports": true,
+      },
+    },
+    "Python": {
+      "tab_size": 4,
+      "language_servers": ["pyright", "ruff"],
+      "formatter": [
+        {
+          "code_action": "source.organizeImports.ruff",
+        },
+        {
+          "code_action": "source.fixAll.ruff",
+        },
+        {
+          "language_server": {
+            "name": "ruff",
+          },
+        },
+      ],
+    },
+    "PHP": {
+      "tab_size": 4,
+      "formatter": "language_server",
+    },
+    "TypeScript": {
+      "tab_size": 2,
+      "formatter": "language_server",
+    },
+    "TSX": {
+      "tab_size": 2,
+      "formatter": "language_server",
+    },
+    "JavaScript": {
+      "tab_size": 2,
+      "formatter": "language_server",
+    },
+    "JSX": {
+      "tab_size": 2,
+      "formatter": "language_server",
+    },
+    "JSON": { "tab_size": 2 },
+    "JSONC": { "tab_size": 2 },
+    "HTML": { "tab_size": 2 },
+    "CSS": { "tab_size": 2 },
+    "SCSS": { "tab_size": 2 },
+    "YAML": { "tab_size": 2 },
+    "Markdown": {
+      "tab_size": 2,
+      "soft_wrap": "editor_width",
+      "format_on_save": "off",
+    },
+  },
+
+  // --- Language server tuning ---
+  "lsp": {
+    "gopls": {
+      "initialization_options": {
+        "usePlaceholders": true,
+        "completeUnimported": true,
+        "staticcheck": true,
+        "hints": {
+          "assignVariableTypes": true,
+          "compositeLiteralFields": true,
+          "compositeLiteralTypes": true,
+          "constantValues": true,
+          "functionTypeParameters": true,
+          "parameterNames": true,
+          "rangeVariableTypes": true,
+        },
+      },
+    },
+    "pyright": {
+      "settings": {
+        "python.analysis": {
+          "typeCheckingMode": "basic",
+          "diagnosticMode": "workspace",
+          "autoImportCompletions": true,
+          "inlayHints": {
+            "variableTypes": true,
+            "functionReturnTypes": true,
+          },
+        },
+      },
+    },
+    "ruff": {
+      "initialization_options": {
+        "settings": {
+          "lineLength": 100,
+          "lint": { "preview": true },
+          "format": { "preview": true },
+        },
+      },
+    },
+    "intelephense": {
+      "initialization_options": {
+        "licenceKey": "",
+      },
+      "settings": {
+        "intelephense": {
+          "format": { "braces": "psr12" },
+        },
+      },
+    },
+    "vtsls": {
+      "settings": {
+        "typescript": {
+          "inlayHints": {
+            "parameterNames": { "enabled": "all" },
+            "parameterTypes": { "enabled": true },
+            "variableTypes": { "enabled": true },
+            "propertyDeclarationTypes": { "enabled": true },
+            "functionLikeReturnTypes": { "enabled": true },
+          },
+          "preferences": {
+            "importModuleSpecifier": "non-relative",
+          },
+        },
+        "javascript": {
+          "inlayHints": {
+            "parameterNames": { "enabled": "all" },
+            "variableTypes": { "enabled": true },
+            "functionLikeReturnTypes": { "enabled": true },
+          },
+        },
+      },
+    },
+  },
+}

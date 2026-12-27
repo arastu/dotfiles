@@ -1,0 +1,81 @@
+# Environment variables — loaded before the first prompt (see ~/.zsh/zflash.zsh)
+
+# Editor
+export EDITOR="nvim"
+export SUDO_EDITOR="$EDITOR"
+export BAT_THEME=ansi
+
+# Locale — prefer US English and use UTF-8
+export LANG='en_US.UTF-8'
+export LC_ALL='en_US.UTF-8'
+
+# Homebrew — static equivalent of `eval "$(brew shellenv)"` (saves a subprocess)
+export HOMEBREW_PREFIX="/opt/homebrew"
+export HOMEBREW_CELLAR="/opt/homebrew/Cellar"
+export HOMEBREW_REPOSITORY="/opt/homebrew"
+export HOMEBREW_NO_ENV_HINTS=1
+export INFOPATH="/opt/homebrew/share/info:${INFOPATH:-}"
+
+# Eza
+export EZA_CONFIG_DIR=~/.config/eza
+
+# GPG — avoid issues with `gpg` as installed via Homebrew
+# https://stackoverflow.com/a/42265848/96656
+export GPG_TTY=$TTY
+
+# Node REPL — persistent history, 32k entries, sloppy mode
+export NODE_REPL_HISTORY=~/.node_history
+export NODE_REPL_HISTORY_SIZE='32768'
+export NODE_REPL_MODE='sloppy'
+
+# Bun
+export BUN_INSTALL="$HOME/.bun"
+
+export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
+
+# PATH — one static assignment. /etc/zprofile (path_helper) is skipped by
+# ~/.zshenv, so the system directories from /etc/paths and /etc/paths.d are
+# listed here. $path keeps whatever the parent process added; -U drops dupes.
+# -g is required: this file is sourced from inside the `zflash` function, and
+# a plain `typeset -U path` there makes $path function-local, so the whole
+# assignment vanishes when the function returns.
+# ~/.local/bin is where `uv tool install` and pipx put their executables.
+typeset -gU path
+path=(
+  "$HOME/.composer/vendor/bin" "$HOME/.config/composer/vendor/bin"
+  "$BUN_INSTALL/bin" "$HOME/.local/bin" "$HOME/.bin" /usr/local/sbin
+  # rex: the CLI of the Rex terminal (it only adds itself to PATH inside its own panes)
+  "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS"
+  /opt/homebrew/bin /opt/homebrew/sbin
+  /usr/local/bin /System/Cryptexes/App/usr/bin /usr/bin /bin /usr/sbin /sbin
+  /var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin
+  /var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin
+  /var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin
+  /pkg/env/global/bin
+  $path
+  "$HOME/go/bin" "$HOME/.cargo/bin" "$HOME/.rustup/toolchains/stable-aarch64-apple-darwin/bin"
+)
+
+# SDKMAN — lazy-loaded (init costs ~50ms). JAVA_HOME and candidate bins are set
+# statically here; the real init is sourced the first time `sdk` is called.
+export SDKMAN_DIR="$HOME/.sdkman"
+if [[ -d "$SDKMAN_DIR/candidates" ]]; then
+  for _c in "$SDKMAN_DIR"/candidates/*/current(N-/); do
+    export "${_c:h:t:u}_HOME=$_c"
+    [[ -d "$_c/bin" ]] && path=("$_c/bin" $path)
+  done
+  unset _c
+  sdk() {
+    unfunction sdk
+    source "$SDKMAN_DIR/bin/sdkman-init.sh"
+    sdk "$@"
+  }
+fi
+
+# fzf — Catppuccin Macchiato, transparent background so Ghostty's opacity
+# shows through. Picked up by fzf-tab and `ff`.
+export FZF_DEFAULT_OPTS="\
+--color=bg+:#363a4f,bg:-1,spinner:#f4dbd6,hl:#ed8796 \
+--color=fg:#cad3f5,header:#ed8796,info:#c6a0f6,pointer:#f4dbd6 \
+--color=marker:#b7bdf8,fg+:#cad3f5,prompt:#c6a0f6,hl+:#ed8796 \
+--color=selected-bg:#494d64,border:#6e738d,label:#cad3f5,gutter:-1"

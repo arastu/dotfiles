@@ -1,0 +1,305 @@
+# Functions
+
+# Claude Code: one profile per account
+taclaude() { CLAUDE_CONFIG_DIR="$HOME/.claude" command claude "$@"; }
+
+# ── File system / navigation ─────────────────────────────────────────────
+
+# Create a new directory and enter it
+mkd() {
+  mkdir -p "$@" && cd "$_"
+}
+
+# Smart cd: builtin cd if path exists, otherwise zoxide jump
+zd() {
+  if [ $# -eq 0 ]; then
+    builtin cd ~ && return
+  elif [ -d "$1" ]; then
+    builtin cd "$1"
+  else
+    z "$@" && printf " \U000F17A9 " && pwd || echo "Error: Directory not found"
+  fi
+}
+
+# nvim shortcut — open cwd if no args
+n() {
+  if [ "$#" -eq 0 ]; then
+    nvim .
+  else
+    nvim "$@"
+  fi
+}
+
+# ── Output helpers ───────────────────────────────────────────────────────
+
+# Better cat: glow for markdown, bat otherwise
+cat() {
+  if [ "$#" -eq 1 ] && [[ "$1" == *.md || "$1" == *.markdown ]] && command -v glow >/dev/null 2>&1; then
+    glow "$1"
+  elif command -v bat >/dev/null 2>&1; then
+    bat --style=plain --paging=never --theme=TwoDark "$@"
+  elif command -v batcat >/dev/null 2>&1; then
+    batcat --style=plain --paging=never --theme=TwoDark "$@"
+  else
+    command cat "$@"
+  fi
+}
+
+# Extract URLs from stdin (xurls > urlfinder > extract_url > urlview > perl)
+extract_urls() {
+  if command -v xurls >/dev/null 2>&1; then
+    xurls
+  elif command -v urlfinder >/dev/null 2>&1; then
+    urlfinder
+  elif command -v extract_url >/dev/null 2>&1; then
+    extract_url
+  elif command -v urlview >/dev/null 2>&1; then
+    # urlview is interactive; this prints the temp file path so urlview can read it
+    tmp="$(mktemp)"; cat >"$tmp"; urlview "$tmp"; rm -f "$tmp"
+  else
+    # fallback (no extra tools): extract http/https URLs
+    perl -ne 'while(m{https?://[^\s<>"'"'"'()]+}g){print "$&\n"}'
+  fi
+}
+
+# ── Networking / VPN ─────────────────────────────────────────────────────
+
+# IP geolocation lookup via ipmyp.ir
+iplook() {
+  if [[ -z "$1" ]]; then
+    echo "Usage: iplook <IP_ADDRESS>"
+    return 1
+  fi
+
+  echo ""
+
+  curl -s -X POST 'https://ipmyp.ir/wp-admin/admin-ajax.php' \
+    -H 'Origin: https://ipmyp.ir' \
+    -H 'Referer: https://ipmyp.ir/' \
+    -F 'action=ipvj_lite_lookup' \
+    -F 'nonce=178326f50b' \
+    -F "ip=$1" \
+  | jq -r '
+      .data
+      | walk(
+          if type == "string" and
+             (gsub("[\\s‌]+";"") == "نامشخص" or gsub("[\\s‌]+";"") == "نامشخص")
+          then "unknown"
+          else .
+          end
+      )
+
+      # safe lat/lon rounding
+      | .lat = (if (.lat | type) == "number" then (.lat * 10000 | round / 10000) else .lat end)
+      | .lon = (if (.lon | type) == "number" then (.lon * 10000 | round / 10000) else .lon end)
+
+      # clean ASN if same as ISP
+      | .asn = (
+          if (.asn | test("^AS[0-9]+ ")) then
+              (.asn | capture("^(?<num>AS[0-9]+) (?<name>.*)")) as $a
+              | if $a.name == .isp then $a.num else .asn end
+          else
+              .asn
+          end
+      )
+
+      | to_entries[]
+      | "\(.key)\t\(.value)"
+  ' | while IFS=$'\t' read -r key value; do
+      printf "\033[1;32m%-10s\033[0m │ \033[1;37m%s\033[0m\n" "$key" "$value"
+  done | {
+      echo -e "\033[1;34m[ IP LOOKUP RESULT ]\033[0m"
+      echo "──────────────────────────────"
+      cat
+      echo "──────────────────────────────"
+  }
+
+  echo ""
+}
+
+# ── Docker ───────────────────────────────────────────────────────────────
+
+# Nuke all docker state — containers, (optionally) images, volumes, networks
+fucker() {
+  local preserve_images=false
+  if [[ "$1" == "--preserve-images" ]] || [[ "$1" == "-p" ]]; then
+    preserve_images=true
+  fi
+
+  docker ps -a -q | xargs docker rm -f
+  if [ "$preserve_images" = false ]; then
+    docker images -a -q | xargs docker rmi -f
+  fi
+  docker volume ls -q | xargs docker volume rm -f
+  docker network ls | xargs docker network rm
+  docker system prune -f
+}
+
+# ── macOS ────────────────────────────────────────────────────────────────
+
+# Toggle Dock auto-hide delay (instant vs ~never)
+dock_autohide_toggle() {
+  if defaults read com.apple.dock autohide-delay >/dev/null 2>&1; then
+    defaults delete com.apple.dock autohide-delay
+  else
+    defaults write com.apple.dock autohide-delay -float 1000
+  fi
+  killall Dock
+}
+
+mdserve() {
+  local input="${1:?Usage: mdserve <file.md> [port]}"
+  local port="${2:-8000}"
+  local workdir
+
+  input="${input:A}"
+
+  if [[ ! -f "$input" ]]; then
+    echo "File not found: $input" >&2
+    return 1
+  fi
+
+  workdir="$(mktemp -d)"
+
+  cat > "$workdir/style.css" <<'CSS'
+:root {
+  color-scheme: light dark;
+  --background: #ffffff;
+  --foreground: #1f2328;
+  --muted: #59636e;
+  --border: #d1d9e0;
+  --code-background: #f6f8fa;
+  --link: #0969da;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0d1117;
+    --foreground: #f0f6fc;
+    --muted: #9198a1;
+    --border: #3d444d;
+    --code-background: #161b22;
+    --link: #4493f8;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 48px 32px;
+  background: var(--background);
+  color: var(--foreground);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+h1, h2, h3, h4 {
+  line-height: 1.25;
+  margin-top: 1.5em;
+  margin-bottom: 0.6em;
+}
+
+h1, h2 {
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--border);
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+blockquote {
+  margin-left: 0;
+  padding: 0 1em;
+  color: var(--muted);
+  border-left: 4px solid var(--border);
+}
+
+code {
+  padding: 0.15em 0.35em;
+  background: var(--code-background);
+  border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+pre {
+  overflow-x: auto;
+  padding: 18px;
+  background: var(--code-background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  line-height: 1.45;
+}
+
+pre code {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+}
+
+th {
+  background: var(--code-background);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+hr {
+  height: 1px;
+  border: 0;
+  background: var(--border);
+}
+CSS
+
+  pandoc "$input" \
+    --from=gfm \
+    --to=html5 \
+    --standalone \
+    --toc \
+    --toc-depth=3 \
+    --syntax-highlighting=breezeDark \
+    --css=style.css \
+    --metadata title="$(basename "$input" .md)" \
+    --output="$workdir/index.html" || {
+      rm -rf "$workdir"
+      return 1
+    }
+
+  (
+    sleep 0.5
+    open "http://localhost:$port"
+  ) &
+
+  echo "Serving $input"
+  echo "URL: http://localhost:$port"
+  echo "Press Ctrl-C to stop."
+
+  python3 -m http.server "$port" --directory "$workdir"
+
+  rm -rf "$workdir"
+}

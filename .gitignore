@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+._*
+
+# Compiled and cached
+*.pyc
+__pycache__/
+*.zwc
+
+# Machine-specific, never published
+home/.zsh/local
+**/.claude/settings.local.json
+
+# Credentials and per-account state that apps write next to their config
+home/.config/gh/hosts.yml
+home/.config/openconnect-saml/
+
+# Backups and editor state
+*.bak
+*.bak-*
+*_backup.*
+
+# App-managed state inside linked config directories (not config)
+home/.config/zed/prompts/
+home/.config/zed/.claude/
+home/.config/nvim/data/
+home/.config/skillshare/skills/
+home/.config/skillshare/agents/
+
+# Karabiner-Elements writes these on every change made in its UI
+home/.config/karabiner/automatic_backups/

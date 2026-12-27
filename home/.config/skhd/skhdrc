@@ -1,0 +1,117 @@
+# ~/.config/skhd/skhdrc
+# Single source of truth for system-wide shortcuts. Reload with: skhd -r
+#
+# Modifier: everything lives on HYPER = cmd + alt + shift + ctrl, produced by
+# holding Caps Lock (Karabiner-Elements, ~/.config/karabiner/karabiner.json). No app uses that
+# combination, so alt/cmd/ctrl are left entirely to Zed, Cursor, Ghostty, etc.
+#
+# Hyper already includes shift, so there is no "hyper+shift" variant. The old
+# alt+shift actions moved to: arrows (move window), right-cmd + digit (move
+# window to workspace), and the service mode.
+#
+# Punctuation keys use ANSI keycodes: 0x2C /  0x2B ,  0x1B -  0x18 =  0x29 ;  0x32 `  0x21 [  0x1E ]  0x2F .
+#
+# Deliberately NOT mirrored here (would double-map):
+#   - Ghostty in-app keybinds (incl. global ctrl+p quick terminal) stay in ghostty/config
+#   - Karabiner's Space-held nav layer and Caps-tap language switch stay in karabiner.json
+#   - AeroSpace on-window-detected rules are not shortcuts and stay in aerospace.toml
+#
+# To silence ALL skhd bindings inside specific apps, uncomment and edit:
+# .blacklist [
+#     "Parallels Desktop"
+#     "VMware Fusion"
+# ]
+
+# ─── SYSTEM & APP LAUNCHERS ───────────────────────────────────────────────────
+# Each launcher jumps to the app's home workspace first, then opens/focuses the app.
+hyper - b : aerospace workspace 1; open -a "/Applications/Safari.app"
+hyper - i : aerospace workspace 2; open -b com.superlogical.rex
+hyper - c : aerospace workspace 3; open -a "/Applications/Zed.app"
+hyper - a : aerospace workspace 4; open -a "/Applications/ChatGPT.app"
+hyper - t : aerospace workspace 5; open -a "/Applications/Microsoft Teams.app"
+hyper - m : aerospace workspace 5; open -a "/Applications/Mattermost.app"
+hyper - w : aerospace workspace 6; open -a "/Applications/WinBox.app"
+hyper - q : aerospace workspace 3; open -a "/Applications/Claude.app"
+hyper - v : open -a "/Applications/Shadowrocket.app"   # floats (aerospace on-window-detected rule)
+
+# ─── WINDOW MANAGEMENT (AEROSPACE) ────────────────────────────────────────────
+# Focus (vim keys)
+hyper - h : aerospace focus left
+hyper - j : aerospace focus down
+hyper - k : aerospace focus up
+hyper - l : aerospace focus right
+
+# Move window within the tree (arrows, since hyper+shift+hjkl is impossible)
+hyper - left  : aerospace move left
+hyper - down  : aerospace move down
+hyper - up    : aerospace move up
+hyper - right : aerospace move right
+
+# Resize (smart = grows/shrinks along the parent's orientation)
+hyper - 0x1B : aerospace resize smart -50   # hyper+-
+hyper - 0x18 : aerospace resize smart +50   # hyper+=
+
+# Layouts
+hyper - 0x2C : aerospace layout tiles horizontal vertical       # hyper+/  toggle tiles h/v
+hyper - 0x2B : aerospace layout accordion horizontal vertical   # hyper+,  toggle accordion h/v
+hyper - f    : aerospace fullscreen
+
+# Logitech mouse (ctrl+alt+cmd + arrows), unchanged
+ctrl + alt + cmd - left  : aerospace workspace prev
+ctrl + alt + cmd - right : aerospace workspace next
+ctrl + alt + cmd - up    : aerospace fullscreen
+ctrl + alt + cmd - down  : aerospace layout tiles horizontal vertical
+
+# Modes. "@" swallows every other key while a mode is active; escape always exits.
+:: main
+:: service @
+
+# Service mode (hyper+;) — one-shot maintenance actions, then back to main.
+hyper - 0x29 ; service
+service < escape ; main
+service < 0x2F     : aerospace reload-config; skhd -k "escape"              # .  reload aerospace config
+service < r        : aerospace flatten-workspace-tree; skhd -k "escape"     # reset layout
+service < f        : aerospace layout floating tiling; skhd -k "escape"     # toggle floating/tiling
+service < backspace: aerospace close-all-windows-but-current; skhd -k "escape"
+service < m        : aerospace move-workspace-to-monitor --wrap-around next; skhd -k "escape"   # workspace -> other monitor
+service < h        : aerospace join-with left;  skhd -k "escape"
+service < j        : aerospace join-with down;  skhd -k "escape"
+service < k        : aerospace join-with up;    skhd -k "escape"
+service < l        : aerospace join-with right; skhd -k "escape"
+
+# ─── WORKSPACES ───────────────────────────────────────────────────────────────
+# Switch
+hyper - 1 : aerospace workspace 1
+hyper - 2 : aerospace workspace 2
+hyper - 3 : aerospace workspace 3
+hyper - 4 : aerospace workspace 4
+hyper - 5 : aerospace workspace 5
+hyper - 6 : aerospace workspace 6
+hyper - 7 : aerospace workspace 7
+hyper - 8 : aerospace workspace 8
+hyper - 9 : aerospace workspace 9
+hyper - 0 : aerospace workspace 10
+
+# Previous / next workspace, and toggle between the two most recent
+hyper - 0x21 : aerospace workspace --no-stdin --wrap-around prev   # hyper+[  (--no-stdin: AeroSpace 0.20+ rejects a non-TTY stdin here)
+hyper - 0x1E : aerospace workspace --no-stdin --wrap-around next   # hyper+]
+hyper - 0x32 : aerospace workspace-back-and-forth  # hyper+`
+
+# Move the focused window to a workspace and follow it: right ⌘ + digit.
+# skhd tells left and right ⌘ apart, so left ⌘ + digit stays the app's own shortcut (browser tabs etc.).
+rcmd - 1 : aerospace move-node-to-workspace 1  --focus-follows-window
+rcmd - 2 : aerospace move-node-to-workspace 2  --focus-follows-window
+rcmd - 3 : aerospace move-node-to-workspace 3  --focus-follows-window
+rcmd - 4 : aerospace move-node-to-workspace 4  --focus-follows-window
+rcmd - 5 : aerospace move-node-to-workspace 5  --focus-follows-window
+rcmd - 6 : aerospace move-node-to-workspace 6  --focus-follows-window
+rcmd - 7 : aerospace move-node-to-workspace 7  --focus-follows-window
+rcmd - 8 : aerospace move-node-to-workspace 8  --focus-follows-window
+rcmd - 9 : aerospace move-node-to-workspace 9  --focus-follows-window
+rcmd - 0 : aerospace move-node-to-workspace 10 --focus-follows-window
+
+# ─── MEDIA & UTILITIES ────────────────────────────────────────────────────────
+# Volume / brightness use the native macOS keys; nothing to map here.
+hyper - r : open "barrly://refresh"      # refresh every Barrly widget
+hyper - z : open "barrly://mode/zen"     # Barrly zen mode: only spaces, app, clock, battery
+hyper - d : ~/.config/aerospace/dock_autohide_toggle   # toggle Dock autohide-delay (0 <-> 1000s) and restart Dock

@@ -1,0 +1,18 @@
+[metadata]
+name = "git-worktrees"
+description = "Worktrees of the current repo"
+requirements = ["git"]
+
+[source]
+command = "git worktree list --porcelain | grep '^worktree' | cut -d' ' -f2-"
+
+[preview]
+command = "cd '{}'; git log --oneline -10 --color=always; echo; git status --short"
+
+[keybindings]
+enter = "actions:cd"
+
+[actions.cd]
+description = "Open a shell in the selected worktree"
+command = "cd '{}'; $SHELL"
+mode = "execute"

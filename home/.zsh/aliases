@@ -1,0 +1,86 @@
+# Aliases
+
+# Navigation
+alias ..="cd .."
+alias ...="cd ../.."
+alias ....="cd ../../.."
+alias .....="cd ../../../.."
+alias ~="cd ~"
+alias -- -="cd -"
+
+# Shortcuts
+alias dl="cd ~/Downloads"
+alias dt="cd ~/Desktop"
+alias w="cd ~/Workspace"
+
+# File system
+alias cd="zd"
+alias ls='eza -lh --group-directories-first --icons=auto'
+alias lsa='ls -a'
+alias lt='eza --tree --level=2 --long --icons --git'
+alias lta='lt -a'
+alias ff="fzf --preview 'bat --style=numbers --color=always {}'"
+alias ducks='du -cks * | sort -rn | head'
+alias path='echo -e ${PATH//:/\\n}'
+
+# Editor
+alias vim="nvim"
+
+# Tools
+alias g='git'
+alias d='docker'
+alias r='rails'
+alias compose='docker compose'
+
+# Git
+alias gcm='git commit -m'
+alias gcam='git commit -a -m'
+alias gcad='git commit -a --amend'
+
+# Docker
+alias dps='docker ps --format "table {{.ID}}\t{{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"'
+alias dlg="docker logs -f"
+
+# Network — IP addresses
+alias myip="dig +short myip.opendns.com @resolver1.opendns.com"
+alias mylocalip="ipconfig getifaddr en0"
+alias myips="ifconfig -a | grep -o 'inet6\? \(addr:\)\?\s\?\(\(\([0-9]\+\.\)\{3\}[0-9]\+\)\|[a-fA-F0-9:]\+\)' | awk '{ sub(/inet6? (addr:)? ?/, \"\"); print }'"
+
+# Network — DNS (Wi-Fi)
+alias dns='networksetup -getdnsservers Wi-Fi'                                                                                # Show DNS servers
+alias ds='networksetup -setdnsservers Wi-Fi 185.51.200.2 178.22.122.100 && networksetup -getdnsservers Wi-Fi && echo Done!'  # Shecan
+alias dss='networksetup -setdnsservers Wi-Fi 10.202.10.202 10.202.10.102 && networksetup -getdnsservers Wi-Fi && echo Done!' # 403.online
+alias dsq='networksetup -setdnsservers Wi-Fi empty && networksetup -getdnsservers Wi-Fi && echo Done!'                       # Clear
+
+# Network — Ping
+alias p='ping -i 5 8.8.8.8'   # Slow ping
+alias pp='ping 8.8.8.8'       # Fast ping
+
+# Package search (Arch / yay)
+alias yayf="yay -Slq | fzf --multi --preview 'yay -Sii {1}' --preview-window=down:75% | xargs -ro yay -S"
+
+# System
+alias reload="exec ${SHELL} -l"
+alias upgrade='brew upgrade --yes && zflash update && brew cleanup --prune=all && reload'
+alias dotlink='~/.dotfiles/install.sh --link-only'
+alias fff="fastfetch"
+alias tt="bartib"
+
+# Clipboard / keys
+alias pubkey="more ~/.ssh/id_ed25519.pub | pbcopy | echo '=> Public key copied to pasteboard.'"
+alias jetlicense="cat ~/.jetlicence | pbcopy"
+
+# Password generator
+alias pwgen="pwgen -1cnsBv"
+alias pwgen32="pwgen 32"
+
+# Media
+alias ytdl-audio='yt-dlp -f "bestaudio/best" -ciw -o "%(title)s.%(ext)s" -v --extract-audio --audio-quality 0 --audio-format mp3'
+
+# Tomcat
+alias tomcat-start="~/.sdkman/candidates/tomcat/current/bin/startup.sh"
+alias tomcat-stop="~/.sdkman/candidates/tomcat/current/bin/shutdown.sh"
+
+# claude
+# in ~/.bashrc or ~/.zshrc
+alias claudet='CLAUDE_CONFIG_DIR=~/.claudet claude'

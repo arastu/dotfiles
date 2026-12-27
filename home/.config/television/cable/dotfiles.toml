@@ -1,0 +1,19 @@
+[metadata]
+name = "dotfiles"
+description = "Every file in ~/.dotfiles, opened in nvim"
+requirements = ["fd", "bat"]
+
+[source]
+command = "fd -t f -H -E .git -E plugins -E icons -E docs -E '*.zwc' . $HOME/.dotfiles"
+display = "{strip_prefix:$HOME/.dotfiles/}"
+
+[preview]
+command = "bat -n --color=always '{}'"
+
+[keybindings]
+enter = "actions:edit"
+
+[actions.edit]
+description = "Edit the selected dotfile"
+command = "${EDITOR:-nvim} '{}'"
+mode = "execute"

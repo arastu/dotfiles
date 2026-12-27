@@ -1,0 +1,13 @@
+# Completion and plugin settings (zstyle) — loaded after the first prompt,
+# before the plugins they configure (see ~/.zsh/zflash.zsh)
+
+# yarn plugin: don't shell out to `yarn global bin` (yarn isn't installed)
+zstyle ':omz:plugins:yarn' global-path no
+
+# fzf-tab
+zstyle ':completion:*:git-checkout:*' sort false
+zstyle ':completion:*:descriptions' format '[%d]'
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+zstyle ':completion:*' menu no
+zstyle ':fzf-tab:complete:(cd|zd|z|ls|lt|eza|bat|cat|nvim|n|vim):*' fzf-preview 'eza -1 --color=always --icons $realpath 2>/dev/null || bat --color=always --style=plain $realpath'
+zstyle ':fzf-tab:*' switch-group '<' '>'

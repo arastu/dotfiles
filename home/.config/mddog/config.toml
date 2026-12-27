@@ -1,0 +1,21 @@
+theme = "light:github-light,dark:github-light"
+copy_on_select = true
+line_numbers = false
+callouts = "github"
+open_links = "auto"
+# link_click = "Cmd-click" # unset: your terminal's own click
+open_command = ["open"] # ["xdg-open"] on Linux
+max_width = 160
+window_title = "{file}"
+
+[file_list]
+extensions = ["md", "markdown"]
+
+[file_list.preview]
+position = "right"
+size = "50%"
+narrow_columns = 120
+narrow_position = "bottom"
+show_by_default = true
+
+[keys] # see Key bindings below
