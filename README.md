@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 My macOS setup: Rex, zsh assembled by
-[zflash](https://github.com/arastu/zflash) in about 9 ms, Starship, television,
+[zflash](https://github.com/arastu/zflash) in about 9 ms, Starship, fzf,
 Neovim, and a Barrly + AeroSpace desktop. One script installs it, GNU Stow
 symlinks it, and everything draws from one palette, Catppuccin Macchiato.
 
@@ -40,7 +40,7 @@ cd ~/Workspace/dotfiles
 ```
 
 The repo can live anywhere, but `~/Workspace/dotfiles` is what the Rex
-`dotfiles` action, the `tv dotfiles` channel and the `dotlink` alias expect.
+`dotfiles` action and the `dotlink` alias expect.
 
 | Option | Does |
 | --- | --- |
@@ -99,11 +99,9 @@ it, so apps that are not in this repo never write their state or tokens here.
 | `.Brewfile` | Every brew formula, cask, App Store app and editor extension. Also works as `brew bundle --global` |
 | `.config/rex/` | Terminal: [Rex](https://www.superlogical.com/rex), configured in Lua (`init.lua`, `actions/`, `keymaps.lua`). See [Terminal](#terminal) |
 | `.config/starship.toml`, `.config/nvim/`, `.config/zellij/`, `.config/zed/` | Prompt, LazyVim, multiplexer, Zed |
-| `.config/television/` | Television config and custom channels |
 | `.config/aerospace/`, `.config/borders/` | Tiling window manager (window rules, gaps, monitor pinning; no key bindings of its own), focused-window ring |
 | `.config/karabiner/`, `.config/skhd/` | Keyboard: Caps Lock → language switch/Hyper and a Space nav layer (Karabiner-Elements), every Hyper shortcut (skhd). See [docs/keyboard.md](docs/keyboard.md) |
 | `.config/mise/config.toml` | Dev tools and per-project env (replaces direnv) |
-| `.config/ghostty/` | Previous terminal, config kept: CaskaydiaCove Nerd Font, built-in Catppuccin Macchiato theme, galaxy shader |
 | `.config/sketchybar/` | Previous top bar, config kept. The bar is now [Barrly](https://github.com/arastu/barrly), which keeps its settings in macOS defaults, not in this repo |
 | `.config/btop/`, `htop/`, `eza/`, `fastfetch/`, `gh/`, `tinycast/`, `worktrunk/`, `mddog/`, `thefuck/`, `posting/`, `skillshare/` | Small per-tool configs |
 
@@ -125,7 +123,7 @@ over the tree; run it before pushing.
 
 1. Open Rex. The shell is up in about 9 ms with Starship, autosuggestions, syntax highlighting and fzf-tab.
 2. Jump to a project: `cd <word>` or `z <word>` jumps by frecency, `zi` picks interactively, `w` goes to `~/Workspace`.
-3. `Ctrl-T` (television) completes files, dirs, branches and more inline; `tv git-worktrees` cds into a worktree.
+3. `Ctrl-T` (fzf) picks files inline, `Alt-C` jumps into a directory, and `Shift+Alt+Z` in Rex jumps to any zoxide directory.
 4. Windows are tiled by AeroSpace and driven from Hyper (Caps Lock) shortcuts in skhd. See [docs/keyboard.md](docs/keyboard.md).
 
 ## Terminal
@@ -163,8 +161,7 @@ config, run `rex config check`, then `rex config reload`.
 
 | Key or command | Does |
 | --- | --- |
-| `Ctrl-T` | television smart autocomplete: files, dirs, git branches, env vars, docker images, brew packages, worktrees |
-| `tv dotfiles` / `tv git-worktrees` / `tv zsh-history` / `tv brew-packages` | Channels in `home/.config/television/cable/`: edit a dotfile, cd into a worktree, rerun a command, upgrade a package |
+| `Ctrl-T` / `Alt-C` | fzf file picker / cd into a directory |
 | `Ctrl-R` | Multi-word history search |
 | `Tab` | fzf-tab completion with eza or bat preview |
 | `cd <word>` / `zi` | zoxide jump / pick |
@@ -174,8 +171,6 @@ config, run `rex config check`, then `rex config reload`.
 | `n` | Neovim on the cwd |
 | `g` `gcm` `gcam` `gcad` | git, commit, commit all, amend all |
 | `upgrade` | brew upgrade, zflash update, cleanup, reload |
-
-![television file picker with preview](docs/screenshots/03-television.png)
 
 ### mise
 
@@ -196,10 +191,8 @@ One palette, [Catppuccin Macchiato](https://github.com/catppuccin/catppuccin), c
 
 | Tool | Where |
 | --- | --- |
-| Ghostty | `theme = Catppuccin Macchiato` (built in) |
 | Starship | `[palettes.catppuccin_macchiato]` in `starship.toml`; directory + git on the left, everything else on the right |
 | fzf, fzf-tab | `FZF_DEFAULT_OPTS` in `home/.zsh/exports`, transparent background |
-| television | `theme = "catppuccin"` plus `[ui.theme_overrides]` |
 | SketchyBar | `home/.config/sketchybar/colors.sh` |
 | JankyBorders | mauve ring in `bordersrc` |
 | Neovim | `lua/plugins/colorscheme.lua` (LazyVim bundles catppuccin) |
@@ -232,9 +225,9 @@ Caps Lock held is Hyper (ctrl+alt+cmd+shift), tapped switches language; Space he
 | lazydocker | `lazydocker` |
 | bat, glow, delta, tldr, btop, dust, duf, hyperfine | as named |
 
-![Yazi](docs/screenshots/04-yazi.png)
+![Yazi](docs/screenshots/03-yazi.png)
 
-![lazygit](docs/screenshots/05-lazygit.png)
+![lazygit](docs/screenshots/04-lazygit.png)
 
 ## Maintenance
 

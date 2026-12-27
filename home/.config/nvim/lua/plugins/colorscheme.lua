@@ -1,4 +1,4 @@
--- Catppuccin Macchiato, same palette as Ghostty, starship and sketchybar.
+-- Catppuccin Macchiato, same palette as starship and sketchybar.
 return {
   {
     "catppuccin/nvim",

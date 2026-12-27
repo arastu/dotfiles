@@ -210,8 +210,6 @@ brew "taproom"
 brew "tcpdump"
 # Very fast implementation of tldr in Rust
 brew "tealdeer"
-# General purpose fuzzy finder TUI
-brew "television"
 # User interface to the TELNET protocol
 brew "telnet"
 # Send macOS User Notifications from the command-line
@@ -323,8 +321,6 @@ cask "font-meslo-lg-nerd-font"
 cask "font-sf-pro"
 cask "font-sketchybar-app-font"
 cask "font-vazirmatn"
-# Terminal emulator that uses platform-native UI and GPU acceleration
-cask "ghostty"
 # Web browser
 cask "google-chrome"
 # Homebrew's official GUI

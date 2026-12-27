@@ -46,7 +46,6 @@ rex.bind("shift+alt+cmd+s", "swarm")
 rex.bind("shift+alt+e", "open_in_finder")
 rex.bind("shift+alt+cmd+e", "open_in_zed")
 
--- Carried over from the Ghostty config
 rex.bind("shift+alt+i", "pane.rename")
 
 -- Resize mode: Shift+Alt+R then arrows, Shift for bigger steps, Escape to leave.

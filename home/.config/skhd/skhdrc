@@ -3,7 +3,7 @@
 #
 # Modifier: everything lives on HYPER = cmd + alt + shift + ctrl, produced by
 # holding Caps Lock (Karabiner-Elements, ~/.config/karabiner/karabiner.json). No app uses that
-# combination, so alt/cmd/ctrl are left entirely to Zed, Cursor, Ghostty, etc.
+# combination, so alt/cmd/ctrl are left entirely to Zed, Cursor, Rex, etc.
 #
 # Hyper already includes shift, so there is no "hyper+shift" variant. The old
 # alt+shift actions moved to: arrows (move window), right-cmd + digit (move
@@ -12,7 +12,7 @@
 # Punctuation keys use ANSI keycodes: 0x2C /  0x2B ,  0x1B -  0x18 =  0x29 ;  0x32 `  0x21 [  0x1E ]  0x2F .
 #
 # Deliberately NOT mirrored here (would double-map):
-#   - Ghostty in-app keybinds (incl. global ctrl+p quick terminal) stay in ghostty/config
+#   - Rex's own key bindings stay in rex/keymaps.lua
 #   - Karabiner's Space-held nav layer and Caps-tap language switch stay in karabiner.json
 #   - AeroSpace on-window-detected rules are not shortcuts and stay in aerospace.toml
 #

@@ -72,8 +72,8 @@ if [[ -d "$SDKMAN_DIR/candidates" ]]; then
   }
 fi
 
-# fzf — Catppuccin Macchiato, transparent background so Ghostty's opacity
-# shows through. Picked up by fzf-tab and `ff`.
+# fzf — Catppuccin Macchiato, transparent background so the terminal's own
+# background shows through. Picked up by fzf-tab and `ff`.
 export FZF_DEFAULT_OPTS="\
 --color=bg+:#363a4f,bg:-1,spinner:#f4dbd6,hl:#ed8796 \
 --color=fg:#cad3f5,header:#ed8796,info:#c6a0f6,pointer:#f4dbd6 \

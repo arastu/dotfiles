@@ -35,8 +35,6 @@ zflash fpath ohmyzsh/ohmyzsh plugins/httpie plugins/docker-compose
 # fzf shell integration: Ctrl-T files, Alt-C cd, `**<Tab>`. Before fzf-tab,
 # so fzf-tab keeps the Tab key.
 zflash eval --defer 'fzf --zsh'
-# television: Ctrl-T smart autocomplete (files/dirs/git/env channels); fzf keeps Ctrl-R, Alt-C, **<Tab>
-zflash eval --defer 'tv init zsh'
 zflash defer Aloxaf/fzf-tab
 zflash defer ~/.zsh/zstyles
 
