@@ -47,7 +47,7 @@ with its `open` argument to skip it: `rex.bind(key, "ssh_host", { open = "split"
 | Shift+Alt+T | Run task | `package.json` scripts, Makefile targets and just recipes of the directory and its repository; then run it here, in a split or in a tab. |
 | Shift+Alt+Cmd+L | Lazydocker | |
 | Shift+Alt+Cmd+K | Kubernetes | Pick a kubectl context, then kdash (or k9s, set in `bin/k9s.sh`) opens in a float. |
-| Cmd+/ | Show keymaps | The config's bindings with action titles. Enter runs the chosen one. |
+| Cmd+Alt+/ | Show keymaps | The config's bindings with action titles. Enter runs the chosen one. |
 | Shift+Alt+Cmd+R | Command history | The newest 2,000 distinct commands in zsh history. Enter types the command at the pane's prompt. |
 | Shift+Alt+Cmd+X | Kill port | Tick processes listening on TCP ports, then choose Terminate or Force Kill. |
 | Shift+Alt+Cmd+H | SSH to host | Hosts in `~/.ssh/config` and its includes; then tab, split or session. |

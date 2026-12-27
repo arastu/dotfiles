@@ -8,7 +8,7 @@ My macOS setup: Rex, zsh assembled by
 Neovim, and a Barrly + AeroSpace desktop. One script installs it, GNU Stow
 symlinks it, and everything draws from one palette, Catppuccin Macchiato.
 
-![zsh prompt with Starship, eza and zoxide](docs/screenshots/01-prompt.png)
+![Rex with Neovim, lazygit and a shell in split panes](docs/screenshots/01-rex.png)
 
 ## Contents
 
@@ -17,6 +17,7 @@ symlinks it, and everything draws from one palette, Catppuccin Macchiato.
 - [Layout](#layout)
 - [Machine-local files](#machine-local-files)
 - [Daily flow](#daily-flow)
+- [Terminal](#terminal)
 - [Shell](#shell)
 - [Theme](#theme)
 - [Bar](#bar)
@@ -96,7 +97,7 @@ it, so apps that are not in this repo never write their state or tokens here.
 | `.zshrc`, `.zshenv`, `.zsh/` | Shell. `.zsh/zflash.zsh` is the ordered spec of everything the shell loads; `options`, `exports`, `aliases`, `functions`, `zstyles`, `mise` are the pieces |
 | `.gitconfig`, `.config/git/ignore` | Git aliases and settings, global gitignore. No identity in here, see [Machine-local files](#machine-local-files) |
 | `.Brewfile` | Every brew formula, cask, App Store app and editor extension. Also works as `brew bundle --global` |
-| `.config/rex/` | Terminal: [Rex](https://www.superlogical.com/rex), configured in Lua (`init.lua`, `actions/`, `keymaps.lua`). See [home/.config/rex/README.md](home/.config/rex/README.md) |
+| `.config/rex/` | Terminal: [Rex](https://www.superlogical.com/rex), configured in Lua (`init.lua`, `actions/`, `keymaps.lua`). See [Terminal](#terminal) |
 | `.config/starship.toml`, `.config/nvim/`, `.config/zellij/`, `.config/zed/` | Prompt, LazyVim, multiplexer, Zed |
 | `.config/television/` | Television config and custom channels |
 | `.config/aerospace/`, `.config/borders/` | Tiling window manager (window rules, gaps, monitor pinning; no key bindings of its own), focused-window ring |
@@ -127,7 +128,38 @@ over the tree; run it before pushing.
 3. `Ctrl-T` (television) completes files, dirs, branches and more inline; `tv git-worktrees` cds into a worktree.
 4. Windows are tiled by AeroSpace and driven from Hyper (Caps Lock) shortcuts in skhd. See [docs/keyboard.md](docs/keyboard.md).
 
+## Terminal
+
+[Rex](https://www.superlogical.com/rex) is the terminal and the multiplexer:
+sessions, tabs and split panes live in its server, so there is no tmux or
+Zellij layer on top. The config is Lua in `home/.config/rex/`: `init.lua` loads
+one file of custom actions per area from `actions/`, and `keymaps.lua` binds
+them. Every action is also in the command palette and runnable from a script
+with `rex do NAME`.
+
+Rex's defaults stay as they are (`Cmd+D` split, `Cmd+T` tab, `Cmd+K` sessions,
+`Cmd+P` go to anything). Everything added here starts with `Shift+Alt`:
+
+| Key | Does |
+| --- | --- |
+| `Shift+Alt+O` | Open a project from `~/Workspace` as its own session, with its saved layout |
+| `Shift+Alt+L` | Open the focused repository's layout: file browser, Neovim and a shell side by side |
+| `Shift+Alt+S` / `Shift+Alt+;` | Switch session / back to the last one |
+| `Shift+Alt+J` `G` `U` `Y` | Floating scratch terminal, lazygit, Neovim, Yazi, in the focused pane's directory |
+| `Shift+Alt+Z` | Jump to a zoxide directory: cd here, or open it in a split, tab or session |
+| `Shift+Alt+T` | Run a `package.json` script, Makefile target or just recipe |
+| `Shift+Alt+B` / `Shift+Alt+P` | New git worktree with its own session / check out a pull request as one |
+| `Shift+Alt+Cmd+C` | Claude Code in a split next to the focused pane |
+| `Shift+Alt+R` | Resize mode: arrows resize, `=` balances |
+| `Cmd+Alt+/` | Show every binding in this config |
+
+The full list, the per-project layout files and the notification watcher are
+in [home/.config/rex/README.md](home/.config/rex/README.md). After editing the
+config, run `rex config check`, then `rex config reload`.
+
 ## Shell
+
+![zsh prompt with Starship and eza in Rex](docs/screenshots/02-prompt.png)
 
 | Key or command | Does |
 | --- | --- |
@@ -143,7 +175,7 @@ over the tree; run it before pushing.
 | `g` `gcm` `gcam` `gcad` | git, commit, commit all, amend all |
 | `upgrade` | brew upgrade, zflash update, cleanup, reload |
 
-![television](docs/screenshots/09-television.png)
+![television file picker with preview](docs/screenshots/03-television.png)
 
 ### mise
 
@@ -200,9 +232,9 @@ Caps Lock held is Hyper (ctrl+alt+cmd+shift), tapped switches language; Space he
 | lazydocker | `lazydocker` |
 | bat, glow, delta, tldr, btop, dust, duf, hyperfine | as named |
 
-![yazi](docs/screenshots/10-yazi.png)
+![Yazi](docs/screenshots/04-yazi.png)
 
-![lazygit](docs/screenshots/11-lazygit.png)
+![lazygit](docs/screenshots/05-lazygit.png)
 
 ## Maintenance
 
@@ -219,7 +251,7 @@ Caps Lock held is Hyper (ctrl+alt+cmd+shift), tapped switches language; Space he
 | Slow shell start | `zflash bench 10`, `zflash list` |
 | Snapshot before an experiment | `tar -czf ~/Backups/dotfiles-$(date +%F).tar.gz -C ~/Workspace dotfiles && brew bundle dump --force --file ~/Backups/Brewfile-$(date +%F)` |
 
-The screenshots in `docs/screenshots` are real Ghostty captures taken with `screencapture`, cropped 14 px per side to drop the JankyBorders frame.
+The screenshots in `docs/screenshots` are captures of the Rex window, taken with `screencapture -l <window id>` in a tab opened on this repo.
 
 ## Uninstall
 
